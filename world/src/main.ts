@@ -70,7 +70,7 @@ function makeChunk(cx:number,cz:number){
  return group;
 }
 let quality:Quality='HIGH';
-function updateChunks(px:number,pz:number){const cx=Math.floor(px/chunkSize),cz=Math.floor(pz/chunkSize);for(let z=-renderDistance;z<=renderDistance;z++)for(let x=-renderDistance;x<=renderDistance;x++){const key=`${cx+x},${cz+z}`;if(!chunks.has(key)){const c=makeChunk(cx+x,cz+z);chunks.set(key,c);scene.add(c);}}for(const [key,g] of chunks){const [x,z]=key.split(',').map(Number);if(Math.abs(x-cx)>renderDistance+1||Math.abs(z-cz)>renderDistance+1){scene.remove(g);g.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();}});chunks.delete(key);}}}
+function updateChunks(px:number,pz:number){const cx=Math.floor(px/chunkSize),cz=Math.floor(pz/chunkSize);for(let z=-renderDistance;z<=renderDistance;z++)for(let x=-renderDistance;x<=renderDistance;x++){const key=`${cx+x},${cz+z}`;if(!chunks.has(key)){const c=makeChunk(cx+x,cz+z);chunks.set(key,c);scene.add(c);}}for(const [key,g] of chunks){const [x,z]=key.split(',').map(Number);if(Math.abs(x-cx)>renderDistance+1||Math.abs(z-cz)>renderDistance+1){scene.remove(g);const ground=g.children[0];if(ground instanceof THREE.Mesh)ground.geometry.dispose();chunks.delete(key);}}}
 
 const waterGeo=new THREE.PlaneGeometry(1800,1800);waterGeo.rotateX(-Math.PI/2);
 const water=new THREE.Mesh(waterGeo,new THREE.MeshStandardMaterial({color:0x477f86,roughness:.24,metalness:.12,transparent:true,opacity:.82}));water.position.y=-1.2;scene.add(water);
@@ -120,7 +120,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyW'||e.code==='ArrowUp')moveY=-1;i
 addEventListener('keyup',e=>{if(['KeyW','ArrowUp','KeyS','ArrowDown'].includes(e.code))moveY=0;if(['KeyA','ArrowLeft','KeyD','ArrowRight'].includes(e.code))moveX=0;if(e.code==='ShiftLeft')isRunning=false;});
 let elapsed=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
- if(!isPaused){const inputLen=Math.hypot(moveX,moveY),speed=(isRunning?10.5:6.2);if(inputLen>.05){const forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);const dx=(rightX*moveX+forwardX*(-moveY))*speed*dt,dz=(rightZ*moveX+forwardZ*(-moveY))*speed*dt;px+=dx;pz+=dz;const targetYaw=Math.atan2(dx,dz);yaw=THREE.MathUtils.dampAngle(yaw,targetYaw,10,dt);player.rotation.y=yaw; }
+ if(!isPaused){const inputLen=Math.hypot(moveX,moveY),speed=(isRunning?10.5:6.2);if(inputLen>.05){const forwardX=-Math.sin(cameraYaw),forwardZ=-Math.cos(cameraYaw),rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);const dx=(rightX*moveX+forwardX*(-moveY))*speed*dt,dz=(rightZ*moveX+forwardZ*(-moveY))*speed*dt;px+=dx;pz+=dz;const targetYaw=Math.atan2(dx,dz);const angleDelta=THREE.MathUtils.euclideanModulo(targetYaw-yaw+Math.PI,Math.PI*2)-Math.PI;yaw+=angleDelta*(1-Math.exp(-10*dt));player.rotation.y=yaw; }
   vy-=21*dt;py+=vy*dt;const ground=heightAt(px,pz);if(py<=ground){py=ground;vy=0;onGround=true;}player.position.set(px,py,pz);
   const gait=inputLen>.05?elapsed*(isRunning?13:9):0;legs[0].rotation.x=Math.sin(gait)*.58;legs[1].rotation.x=-Math.sin(gait)*.58;arms[0].rotation.x=-Math.sin(gait)*.42;arms[1].rotation.x=Math.sin(gait)*.42;torso.position.y=1.18+(inputLen>.05?Math.abs(Math.sin(gait*2))*.035:0);
   updateChunks(px,pz);
