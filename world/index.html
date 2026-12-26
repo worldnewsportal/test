@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#101c20" />
+    <meta name="description" content="Wildlands — a touch-first procedural 3D open-world exploration demo." />
+    <title>WILDLANDS — Open World</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading"><div class="loading-mark">W</div><div class="loading-title">WILDLANDS</div><div class="loading-sub">BUILDING YOUR WORLD</div><div class="loading-track"><span></span></div></div>
+      <div id="hud">
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark">W</span><div><strong>WILDLANDS</strong><small>FRONTIER / 01</small></div></div>
+          <div class="top-actions"><div class="status"><i></i><span>WORLD ONLINE</span></div><button id="quality" class="glass-btn" aria-label="Change graphics quality">HD</button><button id="pause" class="glass-btn" aria-label="Pause game">Ⅱ</button></div>
+        </header>
+        <div class="location"><span class="location-kicker">CURRENT REGION</span><strong id="region">THE GREEN EXPANSE</strong><span id="coords">N 000 · E 000</span></div>
+        <div class="objective"><span class="objective-icon">✧</span><div><small>FIELD JOURNAL / 001</small><strong>Find your own horizon.</strong></div></div>
+        <div class="bottom-hud">
+          <div class="left-hud"><div class="compass"><span>N</span><b>✦</b><span>S</span></div><div class="hint">DRAG TO LOOK</div></div>
+          <div class="right-hud"><div class="speed"><strong id="speed">0</strong><small>KM/H</small></div><div class="hint">EXPLORE FREELY</div></div>
+        </div>
+        <div id="joystick" class="joystick"><div class="joy-ring"><div id="stick" class="joy-stick"></div></div></div>
+        <button id="jump" class="action-btn"><span>↑</span><small>JUMP</small></button>
+        <button id="run" class="run-btn">RUN <span>»</span></button>
+        <div id="pause-panel" class="pause-panel hidden"><div class="pause-card"><span class="eyebrow">WILDLANDS / FIELD PAUSE</span><h2>Take in the view.</h2><p>Your world is waiting.</p><button id="resume">RESUME EXPLORING</button><div class="pause-note">Touch left to move · drag right to look</div></div></div>
+      </div>
+      <canvas id="game"></canvas>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
