@@ -262,41 +262,126 @@ const water = new THREE.Mesh(waterGeo, new THREE.MeshPhysicalMaterial({
 water.position.y = -14; scene.add(water);
 
 const player = new THREE.Group(); scene.add(player);
-const jacket = new THREE.MeshStandardMaterial({ color: 0x9a7950, roughness: 0.86 });
-const jacketDark = new THREE.MeshStandardMaterial({ color: 0x4a5549, roughness: 0.9 });
-const skin = new THREE.MeshStandardMaterial({ color: 0xc28e6c, roughness: 0.78 });
-const hair = new THREE.MeshStandardMaterial({ color: 0x302c27, roughness: 0.92 });
-const trousers = new THREE.MeshStandardMaterial({ color: 0x303d3a, roughness: 0.92 });
-const boots = new THREE.MeshStandardMaterial({ color: 0x242a27, roughness: 0.95 });
-const brass = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.55, roughness: 0.38 });
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.37,0.72,6,12), jacket);
-torso.position.y = 1.34; torso.castShadow = true; player.add(torso);
-const chest = new THREE.Mesh(new THREE.BoxGeometry(0.52,0.23,0.16), jacketDark); chest.position.set(0,1.48,0.31); player.add(chest);
-const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.115,0.13,0.2,10), skin); neck.position.y = 1.92; player.add(neck);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.255,20,16), skin); head.position.set(0,2.12,0.035); head.castShadow = true; player.add(head);
-const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.264,18,12,0,Math.PI*2,0,Math.PI*0.57), hair); hairCap.position.set(0,2.16,-0.005); player.add(hairCap);
-for (const side of [-1,1]) {
-  const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055,9,8), skin); ear.position.set(side*0.25,2.1,0.02); player.add(ear);
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.023,8,8), boots); eye.position.set(side*0.086,2.13,0.268); player.add(eye);
+// A custom, reference-inspired frontier survivor: rugged layered clothing, field gear and a readable silhouette.
+const skin = new THREE.MeshStandardMaterial({ color: 0xb97f5e, roughness: 0.82 });
+const skinLight = new THREE.MeshStandardMaterial({ color: 0xc9906d, roughness: 0.8 });
+const hair = new THREE.MeshStandardMaterial({ color: 0x302820, roughness: 0.96 });
+const beardMat = new THREE.MeshStandardMaterial({ color: 0x40352c, roughness: 1 });
+const vest = new THREE.MeshStandardMaterial({ color: 0x81735e, roughness: 0.96 });
+const vestEdge = new THREE.MeshStandardMaterial({ color: 0xb2a184, roughness: 0.92 });
+const hoodMat = new THREE.MeshStandardMaterial({ color: 0xb4aa98, roughness: 1 });
+const trousers = new THREE.MeshStandardMaterial({ color: 0x55584d, roughness: 1 });
+const trouserDark = new THREE.MeshStandardMaterial({ color: 0x393f39, roughness: 1 });
+const leather = new THREE.MeshStandardMaterial({ color: 0x594332, roughness: 0.95 });
+const leatherLight = new THREE.MeshStandardMaterial({ color: 0x8b6747, roughness: 0.9 });
+const canvasMat = new THREE.MeshStandardMaterial({ color: 0x9a7951, roughness: 1 });
+const metal = new THREE.MeshStandardMaterial({ color: 0x77796e, metalness: 0.55, roughness: 0.48 });
+const brass = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.48, roughness: 0.48 });
+const dark = new THREE.MeshStandardMaterial({ color: 0x252a27, roughness: 0.96 });
+function part(geo: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, x:number,y:number,z:number, sx=1,sy=1,sz=1, rx=0,ry=0,rz=0) {
+  const m = new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.scale.set(sx,sy,sz); m.rotation.set(rx,ry,rz); m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
 }
-const nose = new THREE.Mesh(new THREE.SphereGeometry(0.04,8,8), skin); nose.scale.set(0.68,0.75,1); nose.position.set(0,2.075,0.275); player.add(nose);
-const backpack = new THREE.Group();
-const bag = new THREE.Mesh(new THREE.BoxGeometry(0.48,0.62,0.27), jacketDark); bag.position.set(0,1.43,-0.36); bag.castShadow = true; backpack.add(bag);
-const bagTop = new THREE.Mesh(new THREE.BoxGeometry(0.42,0.15,0.3), brass); bagTop.position.set(0,1.77,-0.36); backpack.add(bagTop);
-for (const side of [-1,1]) { const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075,0.68,0.07), jacket); strap.position.set(side*0.22,1.43,0.08); backpack.add(strap); }
-player.add(backpack);
+function strap(parent: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3, radius:number, mat: THREE.Material) {
+  const d=new THREE.Vector3().subVectors(b,a), mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,d.length(),8),mat);
+  mesh.position.copy(a).add(b).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); mesh.castShadow=true; parent.add(mesh); return mesh;
+}
+// Body and exposed chest
+const body = new THREE.Group(); player.add(body);
+part(new THREE.CapsuleGeometry(.34,.55,7,14),skin,body,0,1.42,0,.98,1.08,.82);
+part(new THREE.SphereGeometry(.285,16,12),skinLight,body,0,1.56,.12,1,.72,.62);
+part(new THREE.CapsuleGeometry(.105,.18,4,10),skin,body,0,1.91,0);
+part(new THREE.SphereGeometry(.245,20,16),skinLight,body,0,2.15,.035,1,1.12,.96);
+// Hair, side locks and a short rugged beard
+part(new THREE.SphereGeometry(.257,18,14,0,Math.PI*2,0,Math.PI*.62),hair,body,0,2.2,-.012,1.08,1,.95);
+part(new THREE.SphereGeometry(.17,12,10),hair,body,0,2.29,-.12,1.15,.72,1.1);
+for(const side of [-1,1]){
+  part(new THREE.CapsuleGeometry(.045,.16,4,7),hair,body,side*.22,2.14,-.005,1,1,.9);
+  part(new THREE.SphereGeometry(.043,8,7),skin,body,side*.24,2.13,.02);
+  part(new THREE.SphereGeometry(.022,8,8),dark,body,side*.085,2.17,.247);
+  part(new THREE.SphereGeometry(.045,8,7),beardMat,body,side*.085,2.015,.17,1,.8,.7);
+}
+part(new THREE.SphereGeometry(.105,10,8),beardMat,body,0,1.99,.17,1,.7,.75);
+part(new THREE.ConeGeometry(.036,.095,8),skinLight,body,0,2.105,.27,1,1,1,Math.PI/2,0,0);
+// Open sleeveless hooded vest: back panel, split front panels, collar and seams
+part(new THREE.BoxGeometry(.48,.75,.16),vest,body,0,1.43,-.275);
+for(const side of [-1,1]){
+  part(new THREE.BoxGeometry(.19,.7,.12),vest,body,side*.205,1.48,.225,1,1,1,0,0,-side*.12);
+  part(new THREE.BoxGeometry(.035,.68,.035),vestEdge,body,side*.285,1.47,.245,1,1,1,0,0,-side*.12);
+  part(new THREE.BoxGeometry(.09,.18,.12),vest,body,side*.19,1.86,.035,1,1,1,0,0,-side*.28);
+}
+// Folded hood around the back of the neck
+part(new THREE.TorusGeometry(.205,.075,8,16,Math.PI*1.5),hoodMat,body,0,1.91,-.13,1,1.2,1,Math.PI/2,0,Math.PI);
+part(new THREE.BoxGeometry(.36,.16,.12),hoodMat,body,0,1.82,-.22,1,1,1,-.2,0,0);
+// Shoulder straps and stitched utility harness
+for(const side of [-1,1]){
+  strap(body,new THREE.Vector3(side*.29,1.83,.12),new THREE.Vector3(side*.19,1.13,.31),.035,leather);
+  part(new THREE.BoxGeometry(.11,.075,.035),brass,body,side*.24,1.51,.33);
+}
+// Arms: exposed upper arms, wrapped forearms and gloves
 const legPivots: THREE.Group[] = [], armPivots: THREE.Group[] = [];
-for (const side of [-1,1]) {
-  const leg = new THREE.Group(); leg.position.set(side*0.17,0.91,0);
-  const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.135,0.47,4,9), trousers); thigh.position.y = -0.31; thigh.castShadow = true; leg.add(thigh);
-  const boot = new THREE.Mesh(new THREE.BoxGeometry(0.25,0.17,0.4), boots); boot.position.set(0,-0.66,0.07); boot.castShadow = true; leg.add(boot);
-  player.add(leg); legPivots.push(leg);
-  const arm = new THREE.Group(); arm.position.set(side*0.43,1.62,0.005);
-  const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.115,0.48,4,9), jacket); sleeve.position.y = -0.31; sleeve.rotation.z = -side*0.14; sleeve.castShadow = true; arm.add(sleeve);
-  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.105,10,8), skin); hand.position.set(0,-0.62,0.015); arm.add(hand);
-  player.add(arm); armPivots.push(arm);
+for(const side of [-1,1]){
+  const arm=new THREE.Group(); arm.position.set(side*.39,1.73,0); player.add(arm); armPivots.push(arm);
+  part(new THREE.SphereGeometry(.155,12,10),skinLight,arm,side*.025,-.045,0,1.05,1.05,1);
+  part(new THREE.CapsuleGeometry(.105,.28,5,10),skin,arm,side*.035,-.25,.015,1,1,.95,0,0,-side*.12);
+  part(new THREE.CapsuleGeometry(.078,.31,5,9),skinLight,arm,side*.05,-.53,.025,1,1,.9,0,0,-side*.08);
+  // forearm leather wraps
+  for(let i=0;i<4;i++) part(new THREE.TorusGeometry(.083,.018,6,12),leatherLight,arm,side*(.05+i*.006),-.43-i*.055,.025,1,1,1,Math.PI/2,0,0);
+  part(new THREE.SphereGeometry(.083,10,8),skin,arm,side*.055,-.76,.035,1,.9,.9);
+  part(new THREE.BoxGeometry(.13,.075,.13),leather,arm,side*.055,-.77,.065);
 }
-const belt = new THREE.Mesh(new THREE.BoxGeometry(0.58,0.1,0.42), brass); belt.position.y = 0.99; player.add(belt);
+// Cargo trousers, articulated legs, knee patches, pockets and ankle wraps
+for(const side of [-1,1]){
+  const leg=new THREE.Group(); leg.position.set(side*.17,.98,0); player.add(leg); legPivots.push(leg);
+  part(new THREE.CapsuleGeometry(.145,.42,5,10),trousers,leg,0,-.28,0,1.04,1,.96);
+  part(new THREE.CapsuleGeometry(.105,.34,5,9),trousers,leg,0,-.65,.01,1,1,.96);
+  part(new THREE.BoxGeometry(.23,.18,.055),leatherLight,leg,0,-.39,.105,1,1,1);
+  part(new THREE.BoxGeometry(.16,.2,.07),trouserDark,leg,side*.12,-.29,.055,1,1,1,0,0,-side*.12);
+  part(new THREE.BoxGeometry(.15,.22,.1),canvasMat,leg,side*.12,-.31,.105,1,1,1,0,0,-side*.12);
+  part(new THREE.BoxGeometry(.16,.12,.07),leather,leg,0,-.68,.015);
+  for(let i=0;i<4;i++) part(new THREE.TorusGeometry(.108,.023,6,12),leatherLight,leg,0,-.72-i*.052,.01,1,1,1,Math.PI/2,0,0);
+  // Heavy worn hiking boot
+  part(new THREE.BoxGeometry(.25,.2,.4),leather,leg,0,-.91,.105,1,1,1);
+  part(new THREE.BoxGeometry(.255,.055,.41),dark,leg,0,-1.015,.11);
+  part(new THREE.BoxGeometry(.19,.12,.18),leatherLight,leg,0,-.86,.235);
+  // Utility pouch on outer thigh
+  part(new THREE.BoxGeometry(.16,.2,.13),leather,leg,side*.18,-.35,.02,1,1,1,0,0,-side*.1);
+  part(new THREE.BoxGeometry(.13,.035,.14),brass,leg,side*.18,-.26,.03);
+}
+// Waist belt, buckle, pouches and hanging field kit
+part(new THREE.CylinderGeometry(.34,.34,.105,16),leather,player,0,1.02,0,1,1,.84);
+part(new THREE.BoxGeometry(.13,.12,.045),brass,player,0,1.02,.31);
+for(const side of [-1,1]){
+  part(new THREE.BoxGeometry(.2,.19,.17),leather,player,side*.31,.92,.04,1,1,1,0,0,-side*.08);
+  part(new THREE.BoxGeometry(.17,.05,.18),leatherLight,player,side*.31,1.025,.05);
+  part(new THREE.CylinderGeometry(.045,.045,.12,8),metal,player,side*.31,.78,.04);
+}
+// Backpack with bedroll, straps, side pockets and stitched flap
+const backpack=new THREE.Group(); player.add(backpack);
+part(new THREE.BoxGeometry(.48,.68,.3),canvasMat,backpack,0,1.48,-.43,1,1,1,0,0,0);
+part(new THREE.BoxGeometry(.43,.19,.32),hoodMat,backpack,0,1.88,-.43,1,1,1,.12,0,0);
+part(new THREE.BoxGeometry(.4,.24,.045),leather,backpack,0,1.51,-.265);
+part(new THREE.BoxGeometry(.16,.07,.035),brass,backpack,0,1.42,-.235);
+for(const side of [-1,1]){
+  part(new THREE.BoxGeometry(.13,.3,.2),leatherLight,backpack,side*.27,1.35,-.42);
+  strap(backpack,new THREE.Vector3(side*.22,1.8,-.22),new THREE.Vector3(side*.2,1.14,-.22),.035,leather);
+}
+// Bedroll lashed across the top
+part(new THREE.CylinderGeometry(.105,.105,.52,10),hoodMat,backpack,0,1.98,-.42,1,1,1,0,0,Math.PI/2);
+// Quiver and visible arrow shafts over the shoulder
+part(new THREE.CylinderGeometry(.105,.13,.67,10),leather,player,.19,1.83,-.49,.9,1,1,0,0,-.18);
+for(let i=0;i<5;i++){
+  const x=.12+i*.045;
+  part(new THREE.CylinderGeometry(.009,.009,.8,5),metal,player,x,2.18,-.48,1,1,1,0,0,-.13);
+  part(new THREE.ConeGeometry(.025,.09,5),metal,player,x,2.61,-.53,1,1,1);
+  part(new THREE.ConeGeometry(.035,.1,5),vestEdge,player,x,1.76,-.43,1,1,1,Math.PI,0,0);
+}
+// Curved wooden bow carried on the pack
+const bowCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-.34,1.25,-.57),new THREE.Vector3(-.47,1.55,-.57),
+  new THREE.Vector3(-.42,1.92,-.57),new THREE.Vector3(-.25,2.22,-.57)
+]);
+const bow= new THREE.Mesh(new THREE.TubeGeometry(bowCurve,18,.027,7,false),leatherLight); bow.castShadow=true; player.add(bow);
+strap(player,new THREE.Vector3(-.25,1.25,-.56),new THREE.Vector3(-.25,2.22,-.56),.006,vestEdge);
 const playerShadow = new THREE.Mesh(new THREE.CircleGeometry(0.82,28), new THREE.MeshBasicMaterial({ color:0x162018, transparent:true, opacity:0.25, depthWrite:false }));
 playerShadow.rotation.x = -Math.PI/2; playerShadow.position.y = 0.026; player.add(playerShadow);
 
