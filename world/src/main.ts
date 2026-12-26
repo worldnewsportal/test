@@ -456,7 +456,7 @@ function animate() {
     const gait=amount>0.045?elapsed*(running?13.5:9.2):0;
     legPivots[0].rotation.x=Math.sin(gait)*0.62;legPivots[1].rotation.x=-Math.sin(gait)*0.62;
     armPivots[0].rotation.x=-Math.sin(gait)*0.43;armPivots[1].rotation.x=Math.sin(gait)*0.43;
-    torso.position.y=1.34+(amount>0.045?Math.abs(Math.sin(gait*2))*0.026:0);torso.rotation.z=ix*-0.045;
+    body.position.y=1.34+(amount>0.045?Math.abs(Math.sin(gait*2))*0.026:0);body.rotation.z=ix*-0.045;
     updateChunks(px,pz);
     sky.position.copy(camera.position);
     target.set(px,py+1.45,pz);
