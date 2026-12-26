@@ -165,6 +165,9 @@ function buildChunk(cx: number, cz: number) {
     trunks.setMatrixAt(ti, dummy.matrix);
     if (isBroad && bi < broad.count) {
       dummy.position.y = y + 4.0 * scale; dummy.scale.set(1.35 * scale, 1.1 * scale, 1.25 * scale); dummy.updateMatrix(); broad.setMatrixAt(bi++, dummy.matrix);
+      for (let layer = 0; layer < 3; layer++) {
+        dummy.position.set(lx, y, lz); dummy.scale.setScalar(0); dummy.updateMatrix(); pineLayers[layer].setMatrixAt(ti, dummy.matrix);
+      }
     } else {
       for (let layer = 0; layer < 3; layer++) {
         dummy.position.y = y + (3.2 + layer * 1.06) * scale;
