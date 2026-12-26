@@ -1,4 +1,4 @@
-name: Deploy Wildlands to GitHub Pages
+name: Deployment Wildlands to GitHub Pages
 
 on:
   push:
