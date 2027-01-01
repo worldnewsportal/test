@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: anomalyco/blood-web
+          ref: dev
           path: blood-web
       - name: Install Blood
         shell: bash
@@ -27,13 +28,28 @@ jobs:
           curl -fsSL https://blood-lang.org/install.sh | sh
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
       - name: Add site to framework workspace
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p blood-web/examples/blood-perfect
           cp project/main.blood project/package.blood project/styles.css blood-web/examples/blood-perfect/
-          sed -i '/"examples\\/landing",/a\\        "examples/blood-perfect",' blood-web/workspace.blood
+          python3 - <<'PY'
+          from pathlib import Path
+          workspace = Path("blood-web/workspace.blood")
+          source = workspace.read_text()
+          entry = '        "examples/blood-perfect",'
+          if entry not in source:
+              marker = '"examples/landing",'
+              if marker not in source:
+                  raise SystemExit("Could not find examples/landing entry in blood-web/workspace.blood")
+              source = source.replace(marker, marker + "\\n" + entry, 1)
+              workspace.write_text(source)
+          PY
       - name: Build static site
         working-directory: blood-web
+        shell: bash
         run: |
+          set -euo pipefail
           blood check --all-errors
           blood build blood_perfect.main -o target/blood-perfect-build
           ./target/blood-perfect-build
