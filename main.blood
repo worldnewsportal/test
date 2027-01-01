@@ -98,7 +98,7 @@ pub fn main() -> u8 {
             let categories = site.url("/#categories")
             let newsletter = site.url("/#newsletter")
             let privacy = site.url("/privacy")
-            let article_writing = article_writing
+            let article_writing = site.url("/articles/ai-writing")
             let article_visual = site.url("/articles/visual-prompts")
             let article_coding = site.url("/articles/ai-coding")
             let article_research = site.url("/articles/research")
@@ -110,7 +110,6 @@ pub fn main() -> u8 {
                 dir: .Rtl,
                 icons: web.Icons { svg: site.url("/favicon.svg") },
                 manifest: site.url("/site.webmanifest"),
-                icons: web.Icons { svg: "/favicon.svg" },
                 color_scheme: "light",
                 styles: [css],
             }
