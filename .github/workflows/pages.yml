@@ -12,57 +12,98 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           path: project
+
       - uses: actions/checkout@v4
         with:
           repository: anomalyco/blood-web
-          ref: dev
+          ref: 8c85c3e72a82c64792a0ede1a312526b9948f596
           path: blood-web
-      - name: Install Blood
-        shell: bash
-        run: |
-          curl -fsSL https://blood-lang.org/install.sh | sh
-          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
-      - name: Add site to framework workspace
+
+      - name: Install system build tools
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p blood-web/examples/blood-perfect
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends clang lld
+
+      - name: Install and verify Blood 0.0.30
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="0.0.30"
+          expected="634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab"
+          archive="$RUNNER_TEMP/blood-$version-linux-x86_64.tar.gz"
+          url="https://github.com/anomalyco/blood/releases/download/v$version/blood-$version-linux-x86_64.tar.gz"
+          curl -fsSL --retry 3 "$url" -o "$archive"
+          printf '%s  %s\n' "$expected" "$archive" | sha256sum -c -
+          install_dir="$RUNNER_TEMP/blood-$version"
+          mkdir -p "$install_dir"
+          tar -xzf "$archive" -C "$install_dir"
+          chmod +x "$install_dir/blood"
+          test -s "$install_dir/std-store/sysroot.k2"
+          "$install_dir/blood" --version
+          echo "$install_dir" >> "$GITHUB_PATH"
+          echo "BLOOD_TOOLCHAIN=local" >> "$GITHUB_ENV"
+          echo "BLOOD_CC=$(command -v clang)" >> "$GITHUB_ENV"
+          echo "BLOOD_CACHE_DIR=$RUNNER_TEMP/blood-cache" >> "$GITHUB_ENV"
+          echo "BLOOD_DB=$RUNNER_TEMP/blood-store" >> "$GITHUB_ENV"
+
+      - name: Add Blood Perfect to pinned framework workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p blood-web/examples/blood-perfect/public
           cp project/main.blood project/package.blood project/styles.css blood-web/examples/blood-perfect/
+          cp -R project/public/. blood-web/examples/blood-perfect/public/
           python3 - <<'PY'
           from pathlib import Path
           workspace = Path("blood-web/workspace.blood")
-          source = workspace.read_text()
+          source = workspace.read_text(encoding="utf-8")
           entry = '        "examples/blood-perfect",'
           if entry not in source:
               marker = '"examples/landing",'
               if marker not in source:
-                  raise SystemExit("Could not find examples/landing entry in blood-web/workspace.blood")
+                  raise SystemExit("Cannot find examples/landing in pinned blood-web workspace")
               source = source.replace(marker, marker + "\n" + entry, 1)
-              workspace.write_text(source)
+              workspace.write_text(source, encoding="utf-8")
           PY
-      - name: Build static site
+
+      - name: Check, lint, test and build with Blood
         working-directory: blood-web
         shell: bash
         run: |
           set -euo pipefail
-          blood check --all-errors
-          blood build blood_perfect.main -o target/blood-perfect-build
+          mkdir -p "$BLOOD_CACHE_DIR" "$BLOOD_DB"
+          blood --db "$BLOOD_DB" check --all-errors
+          blood --db "$BLOOD_DB" lint
+          blood --db "$BLOOD_DB" test --engine native
+          blood --db "$BLOOD_DB" build blood_perfect.main -o target/blood-perfect-build
           ./target/blood-perfect-build
           test -s target/blood-perfect-dist/index.html
+          test -s target/blood-perfect-dist/privacy/index.html
+          test -s target/blood-perfect-dist/articles/ai-writing/index.html
+          test -s target/blood-perfect-dist/articles/visual-prompts/index.html
+          test -s target/blood-perfect-dist/articles/ai-coding/index.html
+          test -s target/blood-perfect-dist/articles/research/index.html
+          test -s target/blood-perfect-dist/favicon.svg
+          test -s target/blood-perfect-dist/assets/styles.*.css
           mkdir -p "$GITHUB_WORKSPACE/site-output"
           cp -R target/blood-perfect-dist/. "$GITHUB_WORKSPACE/site-output/"
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site-output
+
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
