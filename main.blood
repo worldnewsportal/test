@@ -87,7 +87,7 @@ priv fn add_article_page(mut site: web.build.Site, css: str, route: str, title: 
 pub fn main() -> u8 {
     provide { std.sys.Host } {
         let ok = try {
-            let mut site = web.build.Site.new("target/blood-perfect-dist")
+            let site = web.build.Site.new("target/blood-perfect-dist")
             site.clean = true
             site.origin = "https://worldnewsportal.github.io"
             site.base_path = "/test"
