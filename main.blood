@@ -1,0 +1,135 @@
+namespace blood_perfect
+
+priv fn header(mut v: web.View<()>) {
+    v.header(class: "site-header") { v =>
+        v.div(class: "container header-inner") { v =>
+            v.link("/", class: "brand") { v =>
+                v.span(class: "brand-mark") { v => v.text("B") }
+                v.span { v => v.text("Blood Perfect") }
+            }
+            v.nav { v =>
+                v.link("/#latest") { v => v.text("المقالات") }
+                v.link("/#categories") { v => v.text("التصنيفات") }
+                v.link("/#newsletter") { v => v.text("النشرة البريدية") }
+            }
+        }
+    }
+}
+
+priv fn card(mut v: web.View<()>, category: str, title: str, summary: str, path: str) {
+    v.article(class: "article-card") { v =>
+        v.span(class: "tag") { v => v.text(category) }
+        v.h3 { v => v.link(path) { v => v.text(title) } }
+        v.p { v => v.text(summary) }
+        v.link(path, class: "read-link") { v => v.text("اقرأ المقال ←") }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let ok = try {
+            let mut site = web.build.Site.new("target/blood-perfect-dist")
+            site.clean = true
+            site.origin = "https://worldnewsportal.github.io/Test"
+            let css = site.add_asset("styles.css", "styles.css")?
+            let head = web.Head {
+                title: "Blood Perfect — دليل أدوات الذكاء الاصطناعي",
+                description: "شروحات عربية واضحة وعملية لأدوات الذكاء الاصطناعي.",
+                canonical: site.canonical("/"),
+                icons: web.Icons { svg: "/favicon.svg" },
+                color_scheme: "light",
+                styles: [css],
+            }
+            site.add_page("/", head) { v =>
+                v.el("div", class: "shell", lang: "ar", dir: "rtl") { v =>
+                    header(mut v)
+                    v.main { v =>
+                        v.section(class: "hero") { v =>
+                            v.div(class: "container") { v =>
+                                v.p(class: "eyebrow") { v => v.text("مختبر المعرفة الرقمية") }
+                                v.h1 { v =>
+                                    v.text("افهم الذكاء الاصطناعي.")
+                                    v.el("span", class: "accent") { v => v.text("واستخدمه بذكاء.") }
+                                }
+                                v.p(class: "lead") { v => v.text("شروحات واضحة وتجارب عملية تساعدك على اكتشاف أدوات الذكاء الاصطناعي وفهم قدراتها وحدودها.") }
+                                v.link("#latest", class: "button") { v => v.text("استكشف المقالات") }
+                            }
+                        }
+                        v.section(class: "container search") { v =>
+                            v.h2 { v => v.text("ابحث في Blood Perfect") }
+                            v.el("form", class: "search-form") { v =>
+                                v.attr("action", "https://www.google.com/search")
+                                v.attr("method", "get")
+                                v.el("input") { v =>
+                                    v.attr("type", "search")
+                                    v.attr("name", "q")
+                                    v.attr("placeholder", "ابحث عن أداة أو موضوع...")
+                                    v.attr("required", "")
+                                }
+                                v.el("input") { v =>
+                                    v.attr("type", "hidden")
+                                    v.attr("name", "as_sitesearch")
+                                    v.attr("value", "worldnewsportal.github.io/Test")
+                                }
+                                v.el("button", class: "button", type: "submit") { v => v.text("بحث") }
+                            }
+                        }
+                        v.section(class: "container section", id: "categories") { v =>
+                            v.h2 { v => v.text("التصنيفات") }
+                            v.div(class: "categories") { v =>
+                                v.div(class: "category") { v => v.strong { v => v.text("الكتابة والإنتاجية") } }
+                                v.div(class: "category") { v => v.strong { v => v.text("الصور والتصميم") } }
+                                v.div(class: "category") { v => v.strong { v => v.text("البرمجة والتطوير") } }
+                                v.div(class: "category") { v => v.strong { v => v.text("البحث والتعلم") } }
+                            }
+                        }
+                        v.section(class: "container section", id: "latest") { v =>
+                            v.p(class: "eyebrow") { v => v.text("مختارات المحرر") }
+                            v.h2 { v => v.text("أحدث المقالات") }
+                            v.div(class: "articles") { v =>
+                                card(mut v, "الكتابة والإنتاجية", "كيف تستخدم مساعدات الذكاء الاصطناعي دون أن تفقد أسلوبك؟", "دليل لبناء سير عمل يساعدك في التخطيط والتحرير والمراجعة مع الحفاظ على صوتك.", "/articles/ai-writing/")
+                                card(mut v, "الصور والتصميم", "كيف تكتب مطالبة بصرية أفضل؟", "تعرف على عناصر الوصف الجيد والتكوين والإضاءة والأسلوب.", "/articles/visual-prompts/")
+                                card(mut v, "البرمجة والتطوير", "مساعدات البرمجة: الفائدة والمسؤولية", "اختبر الشيفرة وراجع الأمان قبل اعتماد أي تغيير.", "/articles/ai-coding/")
+                                card(mut v, "البحث والتعلم", "كيف تتحقق من إجابات الذكاء الاصطناعي؟", "تحقق من المصادر وافصل بين الحقائق والاستنتاجات.", "/articles/research/")
+                            }
+                        }
+                        v.section(class: "container newsletter", id: "newsletter") { v =>
+                            v.h2 { v => v.text("ابقَ على اطلاع، دون ضجيج.") }
+                            v.p { v => v.text("اطلب الاشتراك في النشرة البريدية عبر بريدك الإلكتروني.") }
+                            v.el("form", class: "newsletter-form") { v =>
+                                v.attr("action", "mailto:YOUR_EMAIL_HERE")
+                                v.attr("method", "post")
+                                v.attr("enctype", "text/plain")
+                                v.el("input") { v =>
+                                    v.attr("type", "email")
+                                    v.attr("name", "email")
+                                    v.attr("placeholder", "name@example.com")
+                                    v.attr("required", "")
+                                }
+                                v.el("button", class: "button", type: "submit") { v => v.text("طلب الاشتراك") }
+                            }
+                            v.small { v => v.text("استبدل YOUR_EMAIL_HERE ببريد الاستقبال. هذا النموذج لا يخزن المشتركين.") }
+                        }
+                    }
+                    v.footer(class: "footer") { v =>
+                        v.div(class: "container") { v =>
+                            v.strong { v => v.text("Blood Perfect") }
+                            v.p { v => v.text("معرفة أوضح. أدوات أذكى. قرارات أفضل.") }
+                            v.link("/privacy/") { v => v.text("سياسة الخصوصية") }
+                            v.p { v => v.text("© 2027 Blood Perfect") }
+                        }
+                    }
+                }
+            }
+            let report = site.build()?
+            std.sys.Stdio.write_out(report.format_table())?
+            true
+        } catch {
+            e => {
+                std.sys.Stdio.eprintln("Blood Perfect build failed: ${e}")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}
