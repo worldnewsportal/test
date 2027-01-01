@@ -25,6 +25,49 @@ priv fn card(mut v: web.View<()>, category: str, title: str, summary: str, path:
     }
 }
 
+
+priv fn add_article_page(mut site: web.build.Site, css: str, route: str, title: str, category: str, summary: str, p1: str, p2: str) {
+    let home = site.url("/")
+    let latest = site.url("/#latest")
+    let categories = site.url("/#categories")
+    let newsletter = site.url("/#newsletter")
+    let privacy = site.url("/privacy")
+    let head = web.Head {
+        title: title,
+        description: summary,
+        canonical: site.canonical(route),
+        lang: "ar",
+        dir: .Rtl,
+        icons: web.Icons { svg: site.url("/favicon.svg") },
+        manifest: site.url("/site.webmanifest"),
+        color_scheme: "light",
+        styles: [css],
+    }
+    site.add_page(route, head) { v =>
+        v.el("div", class: "shell", lang: "ar", dir: .Rtl) { v =>
+            header(mut v, home.clone(), latest.clone(), categories.clone(), newsletter.clone())
+            v.main(class: "container article-layout") { v =>
+                v.p(class: "eyebrow") { v => v.text(category) }
+                v.article(class: "article-content") { v =>
+                    v.h1 { v => v.text(title) }
+                    v.p(class: "article-intro") { v => v.text(summary) }
+                    v.div(class: "article-rule") { v => }
+                    v.p { v => v.text(p1) }
+                    v.h2 { v => v.text("التطبيق العملي") }
+                    v.p { v => v.text(p2) }
+                }
+                v.link(latest.clone(), class: "back-link") { v => v.text("العودة إلى المقالات") }
+            }
+            v.footer(class: "footer") { v =>
+                v.div(class: "container") { v =>
+                    v.link(home.clone()) { v => v.text("الرئيسية") }
+                    v.link(privacy.clone()) { v => v.text("سياسة الخصوصية") }
+                }
+            }
+        }
+    }
+}
+
 pub fn main() -> u8 {
     provide { std.sys.Host } {
         let ok = try {
@@ -63,7 +106,7 @@ pub fn main() -> u8 {
                                     v.el("span", class: "accent") { v => v.text("واستخدمه بذكاء.") }
                                 }
                                 v.p(class: "lead") { v => v.text("شروحات واضحة وتجارب عملية تساعدك على اكتشاف أدوات الذكاء الاصطناعي وفهم قدراتها وحدودها.") }
-                                v.link("#latest", class: "button") { v => v.text("استكشف المقالات") }
+                                v.link(latest.clone(), class: "button") { v => v.text("استكشف المقالات") }
                             }
                         }
                         v.section(class: "container search") { v =>
@@ -107,18 +150,6 @@ pub fn main() -> u8 {
                         v.section(class: "container newsletter", id: "newsletter") { v =>
                             v.h2 { v => v.text("ابقَ على اطلاع، دون ضجيج.") }
                             v.p { v => v.text("اطلب الاشتراك في النشرة البريدية عبر بريدك الإلكتروني.") }
-                            v.el("form", class: "newsletter-form") { v =>
-                                v.attr("action", "mailto:YOUR_EMAIL_HERE")
-                                v.attr("method", "post")
-                                v.attr("enctype", "text/plain")
-                                v.el("input") { v =>
-                                    v.attr("type", "email")
-                                    v.attr("name", "email")
-                                    v.attr("placeholder", "name@example.com")
-                                    v.attr("required", "")
-                                }
-                                v.el("button", class: "button", type: "submit") { v => v.text("طلب الاشتراك") }
-                            }
                             v.small { v => v.text("خدمة الاشتراك البريدي غير مفعّلة حالياً. لن نعرض نموذجاً يوهمك بأن بريدك حُفظ أو أُرسل.") }
                         }
                     }
@@ -130,6 +161,35 @@ pub fn main() -> u8 {
                             v.p { v => v.text("© 2027 Blood Perfect") }
                         }
                     }
+                }
+            }
+            add_article_page(mut site, css.clone(), "/articles/ai-writing", "كيف تستخدم مساعدات الذكاء الاصطناعي دون أن تفقد أسلوبك؟", "الكتابة والإنتاجية", "استخدم الذكاء الاصطناعي لدعم الكتابة لا لاستبدال أفكارك.", "حدد هدف النص والجمهور والنبرة أولاً. استخدم المساعد لاقتراح هيكل أو أسئلة أو مراجعة الوضوح، ثم اكتب المسودة بصوتك. تحقق بنفسك من أي معلومة أو مرجع يقترحه.", "احتفظ بقرارك التحريري، وراجع الحقائق، واحذف كل جملة لا تعبّر عما تقصده.") 
+            add_article_page(mut site, css.clone(), "/articles/visual-prompts", "كيف تكتب مطالبة بصرية أفضل؟", "الصور والتصميم", "صف الموضوع والتكوين والإضاءة والبيئة والنتيجة المطلوبة بوضوح.", "ابدأ بالموضوع الرئيسي والفعل والمكان والوقت. ثم حدد زاوية الكاميرا وحجم اللقطة، وأضف تفاصيل الإضاءة والألوان والخامات والمزاج البصري.", "اجعل كل تفصيل يخدم الصورة المطلوبة. غيّر عنصراً واحداً في كل تجربة حتى تعرف ما الذي حسّن النتيجة.")
+            add_article_page(mut site, css.clone(), "/articles/ai-coding", "مساعدات البرمجة: الفائدة والمسؤولية", "البرمجة والتطوير", "الشيفرة الناتجة عن المساعدات تحتاج إلى فهم واختبار ومراجعة.", "استخدم المساعد لشرح جزء غير واضح أو اقتراح اختبار أو تحليل رسالة خطأ. اطلب منه تحديد الملفات التي سيغيرها وسبب التغيير قبل تنفيذ تعديل واسع.", "لا تشغّل شيفرة غير مفهومة. افحص الاعتماديات والصلاحيات والمدخلات والأسرار، وشغّل الاختبارات والبناء، وراجع تغييرات Git.")
+            add_article_page(mut site, css.clone(), "/articles/research", "كيف تتحقق من إجابات الذكاء الاصطناعي؟", "البحث والتعلم", "الإجابة الواثقة ليست دليلاً على صحتها؛ ارجع إلى المصدر الأصلي.", "قسّم الإجابة إلى ادعاءات صغيرة، ثم تحقق من الأسماء والتواريخ والأرقام والاقتباسات في مصادر أولية أو جهات موثوقة. لا تعتمد على رابط لا يثبت وجود المعلومة.", "قارن مصادر مستقلة، وانتبه إلى تاريخ النشر والفرق بين الخبر والرأي. إذا لم تجد دليلاً كافياً، اترك الادعاء غير محسوم بدلاً من التخمين.")
+            let privacy_head = web.Head {
+                title: "سياسة الخصوصية — Blood Perfect",
+                description: "معلومات حول البيانات والخدمات الخارجية المستخدمة في الموقع.",
+                canonical: site.canonical("/privacy"),
+                lang: "ar",
+                dir: .Rtl,
+                icons: web.Icons { svg: site.url("/favicon.svg") },
+                manifest: site.url("/site.webmanifest"),
+                color_scheme: "light",
+                styles: [css.clone()],
+            }
+            site.add_page("/privacy", privacy_head) { v =>
+                v.el("div", class: "shell", lang: "ar", dir: .Rtl) { v =>
+                    header(mut v, home.clone(), latest.clone(), categories.clone(), newsletter.clone())
+                    v.main(class: "container article-layout") { v =>
+                        v.h1 { v => v.text("سياسة الخصوصية") }
+                        v.p { v => v.text("الموقع نسخة ثابتة ولا يحتوي حالياً على حسابات أو قاعدة بيانات أو نموذج اشتراك فعّال.") }
+                        v.h2 { v => v.text("البحث الخارجي") }
+                        v.p { v => v.text("عند استخدام البحث، تُرسل عبارة البحث إلى Google لأن البحث يعمل عبر خدمته الخارجية.") }
+                        v.h2 { v => v.text("التحليلات") }
+                        v.p { v => v.text("لا يضيف المشروع حالياً أدوات تحليلات أو تتبع مخصصة. قد يعالج مزود الاستضافة بيانات طلبات الزيارة الأساسية.") }
+                    }
+                    footer(mut v, home.clone(), privacy.clone())
                 }
             }
             site.add_raw("site.webmanifest", "{\"name\":\"Blood Perfect\",\"short_name\":\"Blood Perfect\",\"start_url\":\"/test/\",\"display\":\"standalone\",\"background_color\":\"#f7f8fa\",\"theme_color\":\"#b43c54\",\"icons\":[{\"src\":\"/test/favicon.svg\",\"sizes\":\"any\",\"type\":\"image/svg+xml\"}]}\n")
