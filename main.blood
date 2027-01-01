@@ -16,10 +16,26 @@ priv fn header(mut v: web.View<()>, home: str, latest: str, categories: str, new
     }
 }
 
+priv fn footer(mut v: web.View<()>, home: str, privacy: str) {
+    v.footer(class: "footer") { v =>
+        v.div(class: "container footer-inner") { v =>
+            v.div { v =>
+                v.strong { v => v.text("Blood Perfect") }
+                v.p { v => v.text("معرفة أوضح. أدوات أذكى. قرارات أفضل.") }
+            }
+            v.div(class: "footer-links") { v =>
+                v.link(home.clone()) { v => v.text("الرئيسية") }
+                v.link(privacy.clone()) { v => v.text("سياسة الخصوصية") }
+                v.link("https://github.com/worldnewsportal/test") { v => v.text("المصدر على GitHub") }
+            }
+        }
+    }
+}
+
 priv fn card(mut v: web.View<()>, category: str, title: str, summary: str, path: str) {
     v.article(class: "article-card") { v =>
         v.span(class: "tag") { v => v.text(category) }
-        v.h3 { v => v.link(path) { v => v.text(title) } }
+        v.h3 { v => v.link(path.clone()) { v => v.text(title) } }
         v.p { v => v.text(summary) }
         v.link(path, class: "read-link") { v => v.text("اقرأ المقال ←") }
     }
