@@ -33,7 +33,7 @@ priv fn footer(mut v: web.View<()>, home: str, privacy: str) {
 }
 
 priv fn card(mut v: web.View<()>, category: str, title: str, summary: str, path: str) {
-    v.article(class: "article-card") { v =>
+    v.el("article", class: "article-card") { v =>
         v.span(class: "tag") { v => v.text(category) }
         v.h3 { v => v.link(path.clone()) { v => v.text(title) } }
         v.p { v => v.text(summary) }
@@ -64,7 +64,7 @@ priv fn add_article_page(mut site: web.build.Site, css: str, route: str, title: 
             header(mut v, home.clone(), latest.clone(), categories.clone(), newsletter.clone())
             v.main(class: "container article-layout") { v =>
                 v.p(class: "eyebrow") { v => v.text(category) }
-                v.article(class: "article-content") { v =>
+                v.el("article", class: "article-content") { v =>
                     v.h1 { v => v.text(title) }
                     v.p(class: "article-intro") { v => v.text(summary) }
                     v.div(class: "article-rule") { v => }
@@ -144,7 +144,10 @@ pub fn main() -> u8 {
                                     v.attr("name", "as_sitesearch")
                                     v.attr("value", "worldnewsportal.github.io/test")
                                 }
-                                v.el("button", class: "button", type: "submit") { v => v.text("بحث") }
+                                v.el("button", class: "button") { v =>
+                                    v.attr("type", "submit")
+                                    v.text("بحث")
+                                }
                             }
                         }
                         v.section(class: "container section", id: "categories") { v =>
