@@ -42,7 +42,7 @@ jobs:
               marker = '"examples/landing",'
               if marker not in source:
                   raise SystemExit("Could not find examples/landing entry in blood-web/workspace.blood")
-              source = source.replace(marker, marker + "\\n" + entry, 1)
+              source = source.replace(marker, marker + "\n" + entry, 1)
               workspace.write_text(source)
           PY
       - name: Build static site
