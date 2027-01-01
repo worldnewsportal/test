@@ -6,6 +6,6 @@ Package {
     test_caps: []
     deps: [
         Dep { name: "web" }
-        Dep { name: "web.build" }
+        Dep { name: "web.build", caps: [.Fs, .Stdio] }
     ]
 }
