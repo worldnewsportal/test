@@ -1,0 +1,11 @@
+Package {
+    name: "blood_perfect"
+    src: "."
+    entry: "blood_perfect.main"
+    caps: [.Fs, .Stdio]
+    test_caps: []
+    deps: [
+        Dep { name: "web" }
+        Dep { name: "web.build" }
+    ]
+}
