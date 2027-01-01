@@ -67,7 +67,7 @@ priv fn add_article_page(mut site: web.build.Site, css: str, route: str, title: 
                 v.el("article", class: "article-content") { v =>
                     v.h1 { v => v.text(title) }
                     v.p(class: "article-intro") { v => v.text(summary) }
-                    v.div(class: "article-rule") { v => }
+                    v.div(class: "article-rule") { _ => }
                     v.p { v => v.text(p1) }
                     v.h2 { v => v.text("التطبيق العملي") }
                     v.p { v => v.text(p2) }
