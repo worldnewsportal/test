@@ -57,7 +57,7 @@ priv fn add_article_page(mut site: web.build.Site, css: str, route: str, title: 
         icons: web.Icons { svg: site.url("/favicon.svg") },
         manifest: site.url("/site.webmanifest"),
         color_scheme: "light",
-        styles: [css],
+        styles: [css.clone()],
     }
     site.add_page(route, head) { v =>
         v.el("div", class: "shell", lang: "ar", dir: .Rtl) { v =>
