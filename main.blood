@@ -111,7 +111,7 @@ pub fn main() -> u8 {
                 icons: web.Icons { svg: site.url("/favicon.svg") },
                 manifest: site.url("/site.webmanifest"),
                 color_scheme: "light",
-                styles: [css],
+                styles: [css.clone()],
             }
             site.add_page("/", head) { v =>
                 v.el("div", class: "shell", lang: "ar", dir: .Rtl) { v =>
