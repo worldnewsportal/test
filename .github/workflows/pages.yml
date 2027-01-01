@@ -1,0 +1,55 @@
+name: Build and deploy Blood Perfect
+on:
+  push:
+    branches: [blood-perfect]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: project
+      - uses: actions/checkout@v4
+        with:
+          repository: anomalyco/blood-web
+          path: blood-web
+      - name: Install Blood
+        shell: bash
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh | sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Add site to framework workspace
+        run: |
+          mkdir -p blood-web/examples/blood-perfect
+          cp project/main.blood project/package.blood project/styles.css blood-web/examples/blood-perfect/
+          sed -i '/"examples\\/landing",/a\\        "examples/blood-perfect",' blood-web/workspace.blood
+      - name: Build static site
+        working-directory: blood-web
+        run: |
+          blood check --all-errors
+          blood build blood_perfect.main -o target/blood-perfect-build
+          ./target/blood-perfect-build
+          test -s target/blood-perfect-dist/index.html
+          mkdir -p "$GITHUB_WORKSPACE/site-output"
+          cp -R target/blood-perfect-dist/. "$GITHUB_WORKSPACE/site-output/"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-output
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
